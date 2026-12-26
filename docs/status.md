@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Linux UAPI verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Cross glibc verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -24,7 +24,7 @@ The installed linker reported the checkout's build/sysroot. `make test`
 rejected a corrupt archive and concurrent build and ran the cross-linked
 ELF with exit status 42. A second bootstrap refused to overwrite the tools.
 This is a smoke test, not the full GNU testsuite. Assembly is confined to
-test fixtures because the target compiler and libc are not available yet.
+test fixtures because the target compiler and libc were unavailable at that stage.
 
 At this point there was no
 native toolchain, target kernel, installed root, OpenRC boot or ISO yet.
@@ -58,3 +58,14 @@ Built the Linux 6.16.1 headers with four jobs on the same host.
 `make verify-sources test-headers` passed using the installed compiler.
 A copy with a changed version macro failed the compile-time version check.
 The kernel archive was cross-checked against kernel.org's SHA-256 list.
+
+### Phase 1e — cross glibc
+
+On the same x86_64 NixOS host, glibc 2.42 built with four jobs and passed
+the staged loader test. `make verify-sources bootstrap test` verified the
+cache, reused the installed stages, checked the default GCC search paths
+and ran the target dynamic loader with its own libc. A fixture missing
+libc.so.6 was rejected. These are smoke tests only. The complete GCC and
+glibc upstream suites have not run. Next comes target libstdc++ and the
+temporary userspace. A native compiler, distribution kernel, installed
+root filesystem and OpenRC boot remain pending.

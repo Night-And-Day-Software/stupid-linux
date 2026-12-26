@@ -12,12 +12,12 @@ binary packages and Lua system configuration. No installable release yet.
 - [Milestones and verification record](docs/status.md)
 - [Contributor and language guidelines](AGENTS.md)
 
-## First bootstrap stage
+## Bootstrap the cross toolchain
 
 Use a private, writable checkout without spaces on x86_64 Linux as a normal
 user. The checkout and temporary directory must permit execution. Provide
 Bash, GNU Make, GCC and G++, host Binutils, GNU coreutils, flock, curl, gawk,
-sed, grep, diffutils, findutils, Perl, Bison, Flex, M4, Texinfo and Python
+sed, grep, diffutils, findutils, Perl, Bison, Flex, M4, patch, Texinfo, gettext and Python
 3.12+ with xz support. Run from the repository root.
 
 ```sh
@@ -26,19 +26,32 @@ make bootstrap JOBS=2
 make test
 ```
 
-The first command downloads all pinned sources, including GNU Binutils 2.45 over HTTPS if absent and checks
-the Binutils archive against the [Sourceware release digest](https://sourceware.org/pub/binutils/releases/sha512.sum).
-This verifies a pinned checksum, not a release signature. The bootstrap
-command also verifies sources and follows [LFS pass one](https://www.linuxfromscratch.org/lfs/view/12.4/chapter05/binutils-pass1.html).
-It stages and smoke-tests the tools before publishing to
-`build/sysroot/tools`. No host installation or disk setup is required.
-Existing tools are protected against overwrite. To rebuild, move the entire
-ignored `build/` directory aside while no build is running. A moved toolchain
-can contain absolute paths and should not be reused at a different location.
+The optional first command fetches all pinned inputs over HTTPS and checks
+SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
+These checks do not verify release signatures. Use a trusted host and checkout.
+These early builds run as your user without a network or filesystem sandbox.
 
-The test suite rejects a corrupt cache fixture and assembles, links and runs
-an ELF executable that uses the Linux exit syscall. This checks the cross
-tools before a target C compiler or libc is available.
+`make bootstrap` builds through glibc. Each stage tests its prerequisites
+and reuses installed outputs that pass the smoke tests. For individual stages
+use the targets below. Test targets run without fetching or building stages.
+
+| Build through | Test through | Output under build/sysroot |
+| --- | --- | --- |
+| `make binutils` | `make test-binutils` | tools |
+| `make gcc-pass1` | `make test-gcc` | gcc-pass1 |
+| `make linux-headers` | `make test-headers` | linux-headers |
+| `make glibc` | `make test-glibc` | usr, lib, lib64 and supporting paths |
+
+No host installation or disk setup is required. The bootstrap sysroot includes
+host tools and cannot be shipped as a root filesystem. After changing source
+pins, build flags or checkout location, or if publication was interrupted,
+move the entire ignored `build/` directory aside with no active builds and
+rebuild. Tests do not detect every stale input. Publication across multiple
+glibc directories is not atomic.
+
+The [Binutils stage](https://www.linuxfromscratch.org/lfs/view/12.4/chapter05/binutils-pass1.html)
+uses [Sourceware's digest](https://sourceware.org/pub/binutils/releases/sha512.sum).
+Tests cover checksum and lock failures and run a cross-assembled Linux executable.
 
 ## Diskless guest check
 
@@ -88,3 +101,16 @@ supplies the userspace API for this LFS toolchain. The stage keeps the
 exported headers in `build/sysroot/linux-headers` for glibc staging.
 The test disables standard include paths and checks the version, integer
 width and x86_64 syscall numbering. This step does not build the boot kernel.
+
+## glibc
+
+The [LFS glibc stage](https://www.linuxfromscratch.org/lfs/view/12.4/chapter05/glibc.html)
+cross-compiles glibc 2.42 with a Linux 5.4 minimum, the reviewed
+[FHS patch](https://www.linuxfromscratch.org/patches/lfs/12.4/glibc-2.42-fhs-1.patch)
+and the exported Linux headers. The [glibc archive digest](https://github.com/crosstool-ng/crosstool-ng/blob/master/packages/glibc/2.42/chksum)
+is pinned alongside the patch. Libraries live under `/usr/lib` with the
+x86_64 interpreter available as `/lib64/ld-linux-x86-64.so.2`.
+
+The tests check startup object paths and ELF metadata, then invoke the target
+loader explicitly with its own library directory. On the build host, running a
+dynamic target executable directly could select the host loader.
