@@ -11,3 +11,31 @@ binary packages and Lua system configuration. No installable release yet.
 - [Architecture and proposed interfaces](docs/architecture.md)
 - [Milestones and verification record](docs/status.md)
 - [Contributor and language guidelines](AGENTS.md)
+
+## First bootstrap stage
+
+Use a private, writable checkout without spaces on x86_64 Linux as a normal
+user. The checkout and temporary directory must permit execution. Provide
+Bash, GNU Make, GCC and G++, host Binutils, GNU coreutils, flock, curl, gawk,
+sed, grep, diffutils, findutils, Perl, Bison, Flex, M4, Texinfo and Python
+3.12+ with xz support. Run from the repository root.
+
+```sh
+make verify-sources
+make bootstrap JOBS=2
+make test
+```
+
+The first command downloads GNU Binutils 2.45 over HTTPS if absent and checks
+the cached bytes against the [Sourceware release digest](https://sourceware.org/pub/binutils/releases/sha512.sum).
+This verifies a pinned checksum, not a release signature. The bootstrap
+command also verifies sources and follows [LFS pass one](https://www.linuxfromscratch.org/lfs/view/12.4/chapter05/binutils-pass1.html).
+It stages and smoke-tests the tools before publishing to
+`build/sysroot/tools`. No host installation or disk setup is required.
+Existing tools are protected against overwrite. To rebuild, move the entire
+ignored `build/` directory aside while no build is running. A moved toolchain
+can contain absolute paths and should not be reused at a different location.
+
+The test suite rejects a corrupt cache fixture and assembles, links and runs
+an ELF executable that uses the Linux exit syscall. This checks the cross
+tools before a target C compiler or libc is available.

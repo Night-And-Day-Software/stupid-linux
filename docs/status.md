@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Design recorded |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Binutils pass one verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -15,3 +15,16 @@ No release has been qualified. Each gate requires recorded results.
 Record source revisions, commands, environment and failures with each milestone.
 No package may leave testing without verified inputs, isolated build logs,
 dependency closure, package tests and install, upgrade and removal checks.
+
+### Phase 1a — cross Binutils
+
+On x86_64 NixOS with host GCC 15.3.0, a clean-cache source fetch and
+`make verify-sources` passed. `make bootstrap JOBS=3` built Binutils 2.45.
+The installed linker reported the checkout's build/sysroot. `make test`
+rejected a corrupt archive and concurrent build and ran the cross-linked
+ELF with exit status 42. A second bootstrap refused to overwrite the tools.
+This is a smoke test, not the full GNU testsuite. Assembly is confined to
+test fixtures because the target compiler and libc are not available yet.
+
+Next gate is GCC pass one, followed by Linux API headers and glibc. No
+native toolchain, target kernel, installed root, OpenRC boot or ISO yet.
