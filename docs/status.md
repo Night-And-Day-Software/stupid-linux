@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Cross C++ runtime partially verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary shell and utilities verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -100,3 +100,15 @@ passed under QEMU with host Linux 7.4. The C++ guest printed
 `target vector size 3` and `stupid-linux: C++ init is PID 1`. Both guests
 powered down. This test covers the dynamic C++ path without exceptions.
 Temporary userspace and the native toolchain are still pending.
+
+### Phase 1i — temporary shell and utilities
+
+`make userspace JOBS=8` cross-built Bash 5.3 and Coreutils 9.7 from GNU
+archives checked against the LFS 12.4 source list. The ncurses 6.5 release
+archive matched the crosstool-NG SHA-256 digest. All three inputs have
+pinned SHA-512 checksums. Host tic 6.6 generated the terminal database.
+An initial build inherited host TERMINFO_DIRS. The regression check rejected
+that tree. A clean rebuild with explicit target paths passed both staged and
+installed tests, including loader resolution for ELF commands in bin and sbin.
+These smoke tests cover a subset of temporary userspace. Other LFS utilities,
+the native compiler and an installed root remain pending.

@@ -3,7 +3,7 @@ SYSROOT := build/sysroot
 .PHONY: test test-binutils test-gcc test-headers test-glibc test-boot test-boot-glibc
 
 # Reuse only verified stages. A partially published stage must fail its test.
-bootstrap: libstdcxx
+bootstrap: userspace
 
 binutils:
 	@test -d $(SYSROOT)/tools || bash bootstrap/lfs/binutils.sh
@@ -26,8 +26,9 @@ verify-sources:
 	bash bootstrap/lfs/gcc-pass1.sh --verify-only
 	bash bootstrap/lfs/linux-headers.sh --verify-only
 	bash bootstrap/lfs/glibc.sh --verify-only
+	bash bootstrap/lfs/userspace.sh --verify-only
 
-test: test-libstdcxx
+test: test-userspace
 
 test-binutils:
 	bash tests/bootstrap.sh
@@ -60,3 +61,11 @@ test-libstdcxx: test-glibc
 .PHONY: test-boot-libstdcxx
 test-boot-libstdcxx: test-libstdcxx
 	bash tests/boot.sh libstdcxx
+
+.PHONY: userspace test-userspace
+userspace: libstdcxx
+	@test -d build/userspace || bash bootstrap/lfs/userspace.sh
+	bash tests/userspace.sh build/userspace
+
+test-userspace: test-libstdcxx
+	bash tests/userspace.sh build/userspace

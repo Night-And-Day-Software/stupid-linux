@@ -17,7 +17,7 @@ binary packages and Lua system configuration. No installable release yet.
 Use a private, writable checkout without spaces on x86_64 Linux as a normal
 user. The checkout and temporary directory must permit execution. Provide
 Bash, GNU Make, GCC and G++, host Binutils, GNU coreutils, flock, curl, gawk,
-sed, grep, diffutils, findutils, Perl, Bison, Flex, M4, patch, Texinfo, gettext and Python
+sed, grep, diffutils, findutils, Perl, Bison, Flex, M4, patch, Texinfo, gettext, ncurses tic and Python
 3.12+ with xz support. Run from the repository root.
 
 ```sh
@@ -31,7 +31,7 @@ SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
 These checks do not verify release signatures. Use a trusted host and checkout.
 These early builds run as your user without a network or filesystem sandbox.
 
-`make bootstrap` builds through target libstdc++. Each stage tests its prerequisites
+`make bootstrap` builds through temporary userspace. Each stage tests its prerequisites
 and reuses installed outputs that pass the smoke tests. For individual stages
 use the targets below. Test targets run without fetching or building stages.
 
@@ -42,6 +42,7 @@ use the targets below. Test targets run without fetching or building stages.
 | `make linux-headers` | `make test-headers` | linux-headers |
 | `make glibc` | `make test-glibc` | usr, lib, lib64 and supporting paths |
 | `make libstdcxx` | `make test-libstdcxx` | usr/lib and gcc-pass1 target headers |
+| `make userspace` | `make test-userspace` | Separate tree at `build/userspace` |
 
 No host installation or disk setup is required. The bootstrap sysroot includes
 host tools and cannot be shipped as a root filesystem. After changing source
@@ -132,3 +133,18 @@ standard containers and static exception handling. Dynamic exception unwinding
 crashes with pass-one libgcc. Avoid throwing across shared libraries until
 GCC pass two supplies a verified shared unwinder. Thread support and the native
 compiler remain outside this stage.
+
+## Temporary userspace
+
+`make userspace JOBS=6` reuses the cross toolchain and splits the job budget
+between GNU Coreutils 9.7 and ncurses 6.5 followed by GNU Bash 5.3.
+With one job the builds run sequentially. A host ncurses `tic` compiles the
+target terminal database. The cross compiler builds the guest programs.
+The temporary root under `build/userspace` includes the target loader and
+runtime libraries. It is a disposable build output, separate from the sysroot.
+Move it aside before rebuilding this stage after toolchain changes.
+
+`make test-userspace` checks the shell, dependencies of all ELF commands and
+a sorting pipeline through the target loader. This bootstrap configuration
+omits translations for Bash and Coreutils and the ncurses C++ bindings.
+It is intended for early bring-up only.
