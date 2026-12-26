@@ -112,3 +112,11 @@ that tree. A clean rebuild with explicit target paths passed both staged and
 installed tests, including loader resolution for ELF commands in bin and sbin.
 These smoke tests cover a subset of temporary userspace. Other LFS utilities,
 the native compiler and an installed root remain pending.
+
+### Phase 1j — userspace boot
+
+`make verify-sources test test-boot-userspace KERNEL=/run/current-system/kernel`
+passed with host Linux 7.4 in QEMU. The guest printed `result: OK`,
+`stupid-linux: Bash PID 1 and Coreutils pipeline passed` and
+`reboot: Power down`. The external kernel and scripted PID 1 do not cover
+the distribution kernel or OpenRC boot gates.

@@ -62,10 +62,13 @@ test-libstdcxx: test-glibc
 test-boot-libstdcxx: test-libstdcxx
 	bash tests/boot.sh libstdcxx
 
-.PHONY: userspace test-userspace
+.PHONY: userspace test-userspace test-boot-userspace
 userspace: libstdcxx
 	@test -d build/userspace || bash bootstrap/lfs/userspace.sh
 	bash tests/userspace.sh build/userspace
 
 test-userspace: test-libstdcxx
 	bash tests/userspace.sh build/userspace
+
+test-boot-userspace: test-userspace
+	bash tests/boot.sh userspace

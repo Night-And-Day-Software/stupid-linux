@@ -12,6 +12,13 @@ case ${1:-binutils} in
         "$tools-ld" -o "$root/init" "$tmp/init.o"
         expected='stupid-linux: cross-linked init is PID 1'
         ;;
+    userspace)
+        cp -a build/userspace/. "$root/"
+        install -m 755 tests/init-userspace.sh "$root/init"
+        build/sysroot/gcc-pass1/bin/x86_64-lfs-linux-gnu-gcc \
+            -O2 -Wall -Werror tests/init-glibc.c -o "$root/shutdown"
+        expected="stupid-linux: Bash PID 1 and Coreutils pipeline passed"
+        ;;
     glibc|libstdcxx)
         mkdir -p "$root/usr/lib"
         cp build/sysroot/usr/lib/{libc.so.6,ld-linux-x86-64.so.2} "$root/usr/lib/"

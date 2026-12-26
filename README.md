@@ -148,3 +148,8 @@ Move it aside before rebuilding this stage after toolchain changes.
 a sorting pipeline through the target loader. This bootstrap configuration
 omits translations for Bash and Coreutils and the ncurses C++ bindings.
 It is intended for early bring-up only.
+
+Run `make test-boot-userspace KERNEL=/absolute/path/to/bzImage` to boot
+the temporary tree in diskless QEMU. Bash runs a PID 1 script that exercises
+pipelines, file operations, checksums, sh and terminal lookup. It then execs
+the glibc test helper to power off. This is a scripted test without a login.
