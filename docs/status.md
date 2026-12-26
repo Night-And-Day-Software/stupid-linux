@@ -28,3 +28,11 @@ test fixtures because the target compiler and libc are not available yet.
 
 Next gate is GCC pass one, followed by Linux API headers and glibc. No
 native toolchain, target kernel, installed root, OpenRC boot or ISO yet.
+
+### Phase 1b — diskless test fixture
+
+`make test-boot KERNEL=/run/current-system/kernel` on the same host used
+QEMU 10.2.4 TCG and a host-provided Linux 7.4 kernel. The guest printed
+`stupid-linux: cross-linked init is PID 1` and `reboot: Power down`.
+This verifies the cross-linked test executable in a VM only. The kernel is
+external test input and is never packaged.

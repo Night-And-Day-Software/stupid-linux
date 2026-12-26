@@ -8,3 +8,7 @@ verify-sources:
 test:
 	bash tests/bootstrap.sh
 	bash tests/binutils.sh build/sysroot/tools
+
+.PHONY: test-boot
+test-boot: test
+	bash tests/boot.sh

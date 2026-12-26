@@ -39,3 +39,18 @@ can contain absolute paths and should not be reused at a different location.
 The test suite rejects a corrupt cache fixture and assembles, links and runs
 an ELF executable that uses the Linux exit syscall. This checks the cross
 tools before a target C compiler or libc is available.
+
+## Diskless guest check
+
+With GNU cpio, QEMU x86_64 and a trusted test kernel supporting an uncompressed
+initramfs, serial console and ACPI poweroff, run
+
+```sh
+make test-boot KERNEL=/absolute/path/to/bzImage
+```
+
+This builds a disposable initramfs using the new cross-tools. QEMU uses CPU
+emulation with no network or disk image. The fixture checks its PID, writes
+to the serial console and requests poweroff. The test requires both the
+guest message and kernel shutdown log within 60 seconds. This exercises
+direct kernel boot only. It does not test GRUB, an ISO or OpenRC.
