@@ -4,12 +4,29 @@ kernel=${KERNEL:?Set KERNEL to a test x86_64 bzImage}
 tools=build/sysroot/tools/bin/x86_64-lfs-linux-gnu
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-"$tools-as" --64 -o "$tmp/init.o" tests/init.S
-"$tools-ld" -o "$tmp/init" "$tmp/init.o"
-(cd "$tmp" && printf 'init\n' | cpio --quiet -o -H newc --owner=0:0 > init.cpio)
+root=$tmp/root
+mkdir "$root"
+case ${1:-binutils} in
+    binutils)
+        "$tools-as" --64 -o "$tmp/init.o" tests/init.S
+        "$tools-ld" -o "$root/init" "$tmp/init.o"
+        expected='stupid-linux: cross-linked init is PID 1'
+        ;;
+    glibc)
+        build/sysroot/gcc-pass1/bin/x86_64-lfs-linux-gnu-gcc \
+            -O2 -Wall -Werror tests/init-glibc.c -o "$root/init"
+        mkdir -p "$root/usr/lib"
+        cp build/sysroot/usr/lib/{libc.so.6,ld-linux-x86-64.so.2} "$root/usr/lib/"
+        cp -a build/sysroot/{lib,lib64} "$root/"
+        expected='stupid-linux: glibc 2.42 init is PID 1'
+        ;;
+    *) exit 2 ;;
+esac
+(cd "$root" && find . -mindepth 1 -print0 | cpio -0 --quiet -o -H newc --owner=0:0) \
+    > "$tmp/init.cpio"
 timeout 60 qemu-system-x86_64 -machine q35 -accel tcg -cpu max -m 512M \
     -display none -serial stdio -monitor none -nic none -no-reboot \
     -kernel "$kernel" -initrd "$tmp/init.cpio" \
     -append 'console=ttyS0 rdinit=/init panic=0' | tee "$tmp/serial"
-grep -q '^stupid-linux: cross-linked init is PID 1' "$tmp/serial"
+grep -Fq "$expected" "$tmp/serial"
 grep -q 'Power down' "$tmp/serial"

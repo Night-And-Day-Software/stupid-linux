@@ -1,6 +1,6 @@
 SYSROOT := build/sysroot
 .PHONY: bootstrap binutils gcc-pass1 linux-headers glibc verify-sources
-.PHONY: test test-binutils test-gcc test-headers test-glibc test-boot
+.PHONY: test test-binutils test-gcc test-headers test-glibc test-boot test-boot-glibc
 
 # Reuse only verified stages. A partially published stage must fail its test.
 bootstrap: glibc
@@ -45,3 +45,6 @@ test-glibc: test-headers
 
 test-boot: test-binutils
 	bash tests/boot.sh
+
+test-boot-glibc: test-glibc
+	bash tests/boot.sh glibc

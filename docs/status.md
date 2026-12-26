@@ -69,3 +69,12 @@ libc.so.6 was rejected. These are smoke tests only. The complete GCC and
 glibc upstream suites have not run. Next comes target libstdc++ and the
 temporary userspace. A native compiler, distribution kernel, installed
 root filesystem and OpenRC boot remain pending.
+
+### Phase 1f — glibc guest check
+
+`make test-boot test-boot-glibc KERNEL=/run/current-system/kernel` passed
+under QEMU 10.2.4 TCG with the host Linux 7.4 kernel. Both guests powered
+down. The second guest printed `stupid-linux: glibc 2.42 init is PID 1`.
+Its initramfs contained the C ABI probe, target loader, libc and library
+links. This exercises dynamic loading without the host's userspace.
+The probe is a test fixture and the release boot gate remains open.
