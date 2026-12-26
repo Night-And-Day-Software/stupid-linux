@@ -120,3 +120,10 @@ passed with host Linux 7.4 in QEMU. The guest printed `result: OK`,
 `stupid-linux: Bash PID 1 and Coreutils pipeline passed` and
 `reboot: Power down`. The external kernel and scripted PID 1 do not cover
 the distribution kernel or OpenRC boot gates.
+
+### Parallel stage scheduling
+
+Independent utilities and pass-two builds take shared access to the existing
+sysroot and exclusive access to their own output. Earlier stages retain the
+exclusive bootstrap lock. `make test` passed, including a fixture that rejects
+a duplicate writer and admits an unrelated layer under a shared lock.

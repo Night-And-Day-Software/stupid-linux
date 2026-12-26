@@ -18,7 +18,17 @@ for path in "$out" "$out/sources" "$sysroot"; do
     mkdir -p "$path"
 done
 exec 9>"$out/bootstrap.lock"
-flock -n 9 || { echo "Another bootstrap is running" >&2; exit 1; }
+case $stage in
+    gcc-pass2|binutils-pass2|utilities)
+        # These stages read the sysroot and publish to disjoint output trees.
+        flock -sn 9 || exit 1
+        exec 8>"$out/$stage.lock"
+        flock -n 8 || exit 1
+        ;;
+    *)
+        flock -n 9 || { echo "Another bootstrap is running" >&2; exit 1; }
+        ;;
+esac
 work=$(mktemp -d "$out/$stage.XXXXXXXX")
 cleanup_stage() {
     if [[ $? != 0 && ${KEEP_FAILED:-0} == 1 ]]; then

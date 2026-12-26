@@ -29,3 +29,15 @@ if bash "$tmp/bootstrap/lfs/binutils.sh" --verify-only > "$tmp/log" 2>&1; then
 fi
 grep -q 'Another bootstrap is running' "$tmp/log"
 echo "Rejected concurrent bootstrap"
+
+# Readers may overlap on independent layers but cannot share an output.
+flock -u 9
+flock -s 9
+exec 8>"$tmp/build/utilities.lock"
+flock -n 8
+if bash -c 'stage=utilities; source "$1"' _ "$tmp/bootstrap/lfs/common.sh"; then
+    echo "Duplicate utilities build accepted" >&2
+    exit 1
+fi
+bash -c 'stage=binutils-pass2; source "$1"' _ "$tmp/bootstrap/lfs/common.sh"
+echo "Independent layers can share the sysroot lock"
