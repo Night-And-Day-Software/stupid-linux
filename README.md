@@ -29,7 +29,7 @@ SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
 These checks do not verify release signatures. Use a trusted host and checkout.
 These early builds run as your user without a network or filesystem sandbox.
 
-`make bootstrap` builds through Binutils pass two and the temporary utilities. Each stage tests its prerequisites
+`make bootstrap` builds through GCC pass two. Each stage tests its prerequisites
 and reuses installed outputs that pass the smoke tests. For individual stages
 use the targets below. Test targets run without fetching or building stages.
 
@@ -128,9 +128,8 @@ and headers in the cross compiler's target include directory. This matches
 the separate GCC pass-one prefix used here. The C++17 ABI fixture is test
 code for the upstream C++ runtime. It checks dynamic library selection,
 standard containers and static exception handling. Dynamic exception unwinding
-crashes with pass-one libgcc. Avoid throwing across shared libraries until
-GCC pass two supplies a verified shared unwinder. Thread support and the native
-compiler remain outside this stage.
+crashes with pass-one libgcc. Use the native pass-two toolchain for threads
+and exceptions across shared libraries.
 
 ## Temporary userspace
 
@@ -178,3 +177,17 @@ setting because configure cannot run a target locale probe.
 M4, Make, Patch, Sed, Tar and XZ against temporary files inside Bubblewrap.
 The test checks a patch round trip, text processing, a Make recipe, ELF
 identification and lossless compression. It does not exercise every locale.
+
+### GCC pass two
+
+`make gcc-pass2 JOBS=4` builds a temporary native GCC 15.2.0 toolchain
+under `build/gcc-pass2`. It reuses the pinned GCC, GMP, MPFR and MPC
+sources. The compiler itself is built without optimization or debug symbols
+to reduce bootstrap time. The pass-one cross compiler remains separate.
+
+`make test-gcc-pass2` runs the assembled native tools inside Bubblewrap.
+It compiles and runs a C executable, then builds a C++ shared library and
+a threaded program that catches an exception thrown by that library. The
+test checks for dynamic dependencies on libgcc_s and libstdc++. This is a
+temporary bootstrap compiler. A full native rebuild and upstream test suites
+are still required before release.

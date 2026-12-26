@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary shell and utilities verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary native compiler verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -142,3 +142,19 @@ stopped at a locale probe during cross configuration. Applied the book's
 strcasecmp setting. The first assembled tree passed the isolated functional
 tests after rebuilding Diffutils. No non-C locale coverage is claimed.
 A clean `make utilities JOBS=3` and `make test` both passed unattended.
+
+### Phase 1m — GCC pass two
+
+GCC 15.2.0 built with four jobs against the cross sysroot. The isolated
+target root compiled and executed C and C++ programs without mounting the
+host compiler. A C++ thread returned 42 and the caller caught an exception
+thrown from a separately built shared library. ELF inspection confirmed
+libgcc_s.so.1 and libstdc++.so.6 dependencies. This resolves the exception
+case for native GCC only. Pass one still uses its static bootstrap unwinder.
+
+`make verify-sources bootstrap test` passed with the installed layers. A
+negative test omitting the compiler layer failed with gcc unavailable.
+
+The next gate is building the remaining native base in a disposable root.
+The full upstream suites, release compiler, LTS kernel and OpenRC disk boot
+remain pending.
