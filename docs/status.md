@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | GCC pass one verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Linux UAPI verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -51,3 +51,10 @@ On x86_64 NixOS with GCC 15.3.0, `make verify-sources` and
 verified GCC 15.2.0, target triple, sysroot, cross assembler and linker,
 then ran a freestanding C and C++ executable linked against static libgcc.
 This is a host-side cross compiler. Native GCC and libstdc++ remain pending.
+
+### Phase 1d — Linux userspace API
+
+Built the Linux 6.16.1 headers with four jobs on the same host.
+`make verify-sources test-headers` passed using the installed compiler.
+A copy with a changed version macro failed the compile-time version check.
+The kernel archive was cross-checked against kernel.org's SHA-256 list.

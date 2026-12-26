@@ -79,3 +79,12 @@ The test compiles freestanding C and C++ translation units and exercises a
 libstdc++, threading and shared libraries. Use `KEEP_FAILED=1` to retain a
 failed stage's working directory for diagnosis. A new invocation always uses
 fresh sources and a new object directory.
+
+## Linux API headers
+
+After GCC pass one, run `make linux-headers JOBS=2` and `make test-headers`.
+The [Linux 6.16.1 archive](https://cdn.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc)
+supplies the userspace API for this LFS toolchain. The stage keeps the
+exported headers in `build/sysroot/linux-headers` for glibc staging.
+The test disables standard include paths and checks the version, integer
+width and x86_64 syscall numbering. This step does not build the boot kernel.
