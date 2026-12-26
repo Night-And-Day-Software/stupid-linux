@@ -3,7 +3,7 @@ SYSROOT := build/sysroot
 .PHONY: test test-binutils test-gcc test-headers test-glibc test-boot test-boot-glibc
 
 # Reuse only verified stages. A partially published stage must fail its test.
-bootstrap: texinfo
+bootstrap: util-linux
 
 binutils:
 	@test -d $(SYSROOT)/tools || bash bootstrap/lfs/binutils.sh
@@ -33,8 +33,9 @@ verify-sources:
 	bash bootstrap/lfs/native.sh perl --verify-only
 	bash bootstrap/lfs/native.sh python --verify-only
 	bash bootstrap/lfs/native.sh texinfo --verify-only
+	bash bootstrap/lfs/native.sh util-linux --verify-only
 
-test: test-texinfo
+test: test-util-linux
 
 test-binutils:
 	bash tests/bootstrap.sh
@@ -103,12 +104,13 @@ gcc-pass2: binutils-pass2 utilities
 test-gcc-pass2: test-binutils-pass2 test-utilities
 	bash tests/gcc-pass2.sh
 
-NATIVE := gettext bison perl python texinfo
+NATIVE := gettext bison perl python texinfo util-linux
 .PHONY: $(NATIVE) $(addprefix test-,$(NATIVE))
 gettext: gcc-pass2
 bison: gettext
 perl python: bison
 texinfo: perl python
+util-linux: texinfo
 $(NATIVE):
 	bash bootstrap/lfs/native.sh $@ --verify-only
 	@test -d build/$@ || bash bootstrap/lfs/native.sh $@
@@ -121,5 +123,6 @@ test-native-failure:
 test-bison: test-gettext
 test-perl test-python: test-bison
 test-texinfo: test-perl test-python
+test-util-linux: test-texinfo
 $(addprefix test-,$(NATIVE)):
 	bash tests/native.sh $(@:test-%=%)

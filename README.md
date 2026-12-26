@@ -29,7 +29,7 @@ SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
 These checks do not verify release signatures. Use a trusted host and checkout.
 These early builds run as your user without a network or filesystem sandbox.
 
-`make bootstrap` builds through temporary Texinfo. Each stage tests its prerequisites
+`make bootstrap` builds through temporary util-linux. Each stage tests its prerequisites
 and reuses installed outputs that pass the smoke tests. For individual stages
 use the targets below. Test targets run without fetching or building stages.
 
@@ -239,3 +239,13 @@ temporary userspace before building the native layers.
   use unoptimized C builds for speed.
 * Texinfo 7.2 matched the book's source list and its GNU signature was
   checked with the GNU keyring. The tools use GPLv3 or later.
+
+`make util-linux JOBS=4` adds util-linux 2.41.1 after Texinfo. Its
+[upstream archive](https://cdn.kernel.org/pub/linux/utils/util-linux/v2.41/)
+matched the kernel.org SHA-256 and LFS list. The uncompressed tar signature
+verified with Karel Zak's key. Licensing varies by component, as detailed in
+the archive's README.licensing. This stage disables ownership changes and
+setuid/setgid installation and puts commands under /usr/bin and /usr/sbin.
+It omits login, su, several other privileged programs, Python bindings and
+manuals. `make test-util-linux` inspects namespace mounts and tests UUID
+generation and byte dumps without attaching or modifying disks.

@@ -10,10 +10,10 @@ independent work in parallel within the host's memory budget.
 Read [AGENTS.md](../AGENTS.md), [the README](../README.md),
 [architecture](architecture.md), [status](status.md) and any subtree guidance.
 Inspect Git status and preserve unrelated edits. Check whether later commits
-have already advanced this handoff. At code revision `883b524`, Phase 1m
-passed. GCC 15.2.0 pass two built and ran C and threaded C++ programs inside
-Bubblewrap, including an exception crossing a shared library boundary.
-Pass one still has a static unwinder limitation. Earlier QEMU boots used a
+have already advanced this handoff. Phase 1p extends the temporary
+native toolchain through util-linux. The native builds use private source
+and installation directories inside Bubblewrap. The input layers are
+read-only. The cross stages still run on the host. Earlier QEMU boots used a
 host kernel and test PID 1. The distribution kernel and OpenRC remain pending.
 
 Check the host prerequisites in the README. The previous host was NixOS.
@@ -29,24 +29,26 @@ make bootstrap JOBS=4
 make test
 ```
 
-## Build the first native base layer
+## Start the final native base
 
-1. Inspect [the target root runner](../tests/target-root.sh) and
-   [the native compiler test](../tests/gcc-pass2.sh). Preserve the tested
-   overlay order and keep the cross compiler and host tools outside the root.
-2. Add a repeatable, unprivileged build path for a disposable x86_64 root.
-   Keep input layers read-only. Give builds private writable source, scratch
-   and installation directories. Separate verified source fetching from
-   offline compilation. Keep generated files under ignored build paths.
-3. Use LFS 12.4 Chapter 7 as a dependency reference. Establish the required
-   directories, account files and conventional links. Start with one useful
-   native package such as Gettext's temporary tools, then proceed through
-   Bison, Perl, Python and Texinfo as dependencies and tests permit. Review
-   sources, checksums, licenses and errata before adding pins. Document any
-   deviations. Keep OpenRC as the intended init.
-4. Expose working build and test targets in the root Makefile. Use Bash or
-   Python for build orchestration and retain upstream implementations.
-   Avoid host disk changes, privileged mounts and host installation.
+1. Inspect [the target root runner](../tests/target-root.sh), the
+   [native layers](../bootstrap/lfs/native-layers.sh) and
+   [stage driver](../bootstrap/lfs/native.sh). Preserve the tested overlay
+   order. Keep cross tools outside the guest. Never modify temporary layers
+   in place or install into the host.
+2. Use LFS 12.4 Chapter 8 as a dependency reference. Start with native
+   Man-pages and Iana-Etc, then glibc. Check the current errata, security
+   advisories, licenses and upstream signatures before pinning. Keep
+   fetching separate from offline compilation.
+3. The current runner overlays usr only and synthesizes etc. Implement and
+   test the narrow support for target etc data needed by Iana-Etc before
+   depending on it. Preserve generated account and mount files. Verify
+   service and protocol lookups in the isolated root.
+4. Stage final glibc separately. Check the loader and headers together,
+   compile and run probes with the assembled native compiler, and retest
+   earlier native commands against the new runtime. Document temporary
+   test prerequisites and any missing upstream suite coverage. Keep OpenRC
+   as the intended init.
 
 ## Evidence required
 

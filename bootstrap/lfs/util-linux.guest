@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /src
+./configure --prefix=/usr --libdir=/usr/lib --runstatedir=/run \
+    --disable-makeinstall-chown --disable-makeinstall-setuid --disable-makeinstall-tty-setgid \
+    --disable-chfn-chsh --disable-login --disable-nologin --disable-su \
+    --disable-setpriv --disable-runuser --disable-pylibmount --disable-static \
+    --disable-liblastlog2 --without-python ADJTIME_PATH=/var/lib/hwclock/adjtime \
+    --docdir=/usr/share/doc/util-linux-2.41.1
+make -j"$JOBS"
+make DESTDIR=/dest bindir=/usr/bin sbindir=/usr/sbin install

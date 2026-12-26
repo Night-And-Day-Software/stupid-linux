@@ -19,7 +19,7 @@ for path in "$out" "$out/sources" "$sysroot"; do
 done
 exec 9>"$out/bootstrap.lock"
 case $stage in
-    gcc-pass2|binutils-pass2|utilities|gettext|bison|perl|python|texinfo)
+    gcc-pass2|binutils-pass2|utilities|gettext|bison|perl|python|texinfo|util-linux)
         # These stages read the sysroot and publish to disjoint output trees.
         flock -sn 9 || exit 1
         exec 8>"$out/$stage.lock"

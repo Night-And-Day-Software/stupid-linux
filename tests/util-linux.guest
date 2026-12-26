@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+for tool in findmnt lsblk uuidgen hexdump; do check_elf "$tool"; done
+[[ -z $(find /usr/bin /usr/sbin -type f -perm /6000 -print -quit) ]]
+[[ $(findmnt -n -o FSTYPE /proc) == proc ]]
+[[ $(findmnt -n -o FSTYPE /tmp) == tmpfs ]]
+uuid=$(uuidgen --random)
+[[ $uuid =~ ^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+printf 'first\nsecond\n' > input
+hexdump -C input > dump
+grep -F 'first.second.' dump
+echo 'Native util-linux mount, UUID and file checks passed'

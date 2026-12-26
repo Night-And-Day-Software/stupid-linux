@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary native tools through Texinfo verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary native tools through util-linux verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -208,3 +208,23 @@ syntax checks and ShellCheck passed. Tested Perl XS and shared libperl
 resolution, Python's isolated import paths, JSON and math, and a generated
 Info manual read back by the target reader. These temporary builds omit
 full upstream suites. Next is util-linux, then the final native base.
+
+### Phase 1p — temporary util-linux
+
+Verified util-linux 2.41.1 against the kernel.org digest, detached signature
+and LFS source list. The initial five-job build installed some commands
+outside usr and was rejected. Overrode bindir and sbindir at install time,
+tested a fresh install from retained objects, then built from clean sources
+with `JOBS=6 bash bootstrap/lfs/native.sh util-linux` on x86_64 NixOS.
+
+`make verify-sources`, `make bootstrap JOBS=4`, `make test`, Bash syntax
+checks and ShellCheck passed. In the disposable root, findmnt reported
+proc and tmpfs, uuidgen generated a version 4 UUID, hexdump displayed
+the fixture and no commands in bin or sbin carried setuid or setgid bits.
+ELF checks covered these three tools and lsblk. No disk operations ran.
+The stage excludes privileged installation, login tools and optional
+components such as cramfs and sulogin. Full upstream suites remain pending.
+
+Next are Man-pages, Iana-Etc and final native glibc. The temporary root
+is not an installed system. The LTS kernel, OpenRC as PID 1, ext4 and
+Btrfs boots, serial login and reboot remain unverified.

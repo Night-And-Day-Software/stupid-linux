@@ -8,6 +8,7 @@ if [[ ${2:-} == --verify-only ]]; then
     case $stage in
         perl) base=https://www.cpan.org/src/5.0 ;;
         python) base=https://www.python.org/ftp/python/${package#Python-} ;;
+        util-linux) base=https://cdn.kernel.org/pub/linux/utils/util-linux/v2.41 ;;
         *) base=https://mirrors.kernel.org/gnu/$stage ;;
     esac
     fetch "$base/$archive"
