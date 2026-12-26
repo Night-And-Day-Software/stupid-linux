@@ -4,6 +4,7 @@ bootstrap:
 
 verify-sources:
 	bash bootstrap/lfs/binutils.sh --verify-only
+	bash bootstrap/lfs/gcc-pass1.sh --verify-only
 
 test:
 	bash tests/bootstrap.sh
@@ -12,3 +13,10 @@ test:
 .PHONY: test-boot
 test-boot: test
 	bash tests/boot.sh
+
+.PHONY: gcc-pass1 test-gcc
+gcc-pass1:
+	bash bootstrap/lfs/gcc-pass1.sh
+
+test-gcc: test
+	bash tests/gcc-pass1.sh build/sysroot/gcc-pass1 build/sysroot

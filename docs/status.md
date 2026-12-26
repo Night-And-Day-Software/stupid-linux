@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Binutils pass one verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | GCC pass one verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -26,7 +26,7 @@ ELF with exit status 42. A second bootstrap refused to overwrite the tools.
 This is a smoke test, not the full GNU testsuite. Assembly is confined to
 test fixtures because the target compiler and libc are not available yet.
 
-Next gate is GCC pass one, followed by Linux API headers and glibc. No
+At this point there was no
 native toolchain, target kernel, installed root, OpenRC boot or ISO yet.
 
 ### Phase 1b — diskless test fixture
@@ -43,3 +43,11 @@ Rebuilt Binutils in a fresh output tree with the shared verification,
 extraction and lock functions on the same host. The staged executable
 returned 42. `make test` also rejected a missing pin, corrupted cache and
 concurrent bootstrap.
+
+### Phase 1c — GCC pass one
+
+On x86_64 NixOS with GCC 15.3.0, `make verify-sources` and
+`make gcc-pass1 JOBS=4` passed. Both the staged probe and `make test-gcc`
+verified GCC 15.2.0, target triple, sysroot, cross assembler and linker,
+then ran a freestanding C and C++ executable linked against static libgcc.
+This is a host-side cross compiler. Native GCC and libstdc++ remain pending.

@@ -26,8 +26,8 @@ make bootstrap JOBS=2
 make test
 ```
 
-The first command downloads GNU Binutils 2.45 over HTTPS if absent and checks
-the cached bytes against the [Sourceware release digest](https://sourceware.org/pub/binutils/releases/sha512.sum).
+The first command downloads all pinned sources, including GNU Binutils 2.45 over HTTPS if absent and checks
+the Binutils archive against the [Sourceware release digest](https://sourceware.org/pub/binutils/releases/sha512.sum).
 This verifies a pinned checksum, not a release signature. The bootstrap
 command also verifies sources and follows [LFS pass one](https://www.linuxfromscratch.org/lfs/view/12.4/chapter05/binutils-pass1.html).
 It stages and smoke-tests the tools before publishing to
@@ -54,3 +54,28 @@ emulation with no network or disk image. The fixture checks its PID, writes
 to the serial console and requests poweroff. The test requires both the
 guest message and kernel shutdown log within 60 seconds. This exercises
 direct kernel boot only. It does not test GRUB, an ISO or OpenRC.
+
+## GCC pass one
+
+After Binutils, run the following from the same checkout.
+
+```sh
+make gcc-pass1 JOBS=2
+make test-gcc
+```
+
+The [LFS cross compiler](https://www.linuxfromscratch.org/lfs/view/12.4/chapter05/gcc-pass1.html)
+uses GCC 15.2.0 with GMP 6.3.0, MPFR 4.2.2 and MPC 1.3.1 built in-tree.
+Check the [GCC release hashes](https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/sha512.sum)
+and [prerequisite checksums](https://github.com/crosstool-ng/crosstool-ng/tree/master/packages)
+when updating pins. The temporary compiler lives under
+`build/sysroot/gcc-pass1` and uses the existing cross assembler and linker in
+`build/sysroot/tools`. The separate prefix allows the compiler to be staged
+and tested without overwriting Binutils. Host compiler executables are built
+with optimization and debugging disabled to reduce bootstrap resource use.
+
+The test compiles freestanding C and C++ translation units and exercises a
+128-bit division helper from the target's static libgcc. This stage omits
+libstdc++, threading and shared libraries. Use `KEEP_FAILED=1` to retain a
+failed stage's working directory for diagnosis. A new invocation always uses
+fresh sources and a new object directory.
