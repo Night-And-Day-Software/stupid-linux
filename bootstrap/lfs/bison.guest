@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /src
+./configure --prefix=/usr --docdir=/usr/share/doc/bison-3.8.2
+make -j"$JOBS"
+make DESTDIR=/dest install

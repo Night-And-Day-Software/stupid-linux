@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+for tool in msgfmt msgmerge xgettext; do check_elf "$tool"; done
+echo 'gettext("hello"); gettext("world");' > example.c
+xgettext --omit-header -o messages.pot example.c
+printf 'msgid "hello"\nmsgstr "bonjour"\n' > fr.po
+msgmerge -q -o merged.po fr.po messages.pot
+grep -Fx 'msgid "world"' merged.po
+grep -Fx 'msgstr "bonjour"' merged.po
+msgfmt -o fr.mo merged.po
+[[ $(od -An -tx4 -N4 fr.mo) == *950412de ]]
+if echo 'msgid "unterminated' | msgfmt -o invalid.mo - 2>errors; then exit 1; fi
+echo 'Native Gettext catalog checks passed'

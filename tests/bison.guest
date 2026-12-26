@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+check_elf bison
+cat > pair.y <<'GRAMMAR'
+%{
+#include <stdio.h>
+int yylex(void) { return getchar(); }
+void yyerror(const char *s) { puts(s); }
+%}
+%%
+pair: '4' '2';
+%%
+int main(void) { return yyparse(); }
+GRAMMAR
+bison -o pair.c pair.y
+cc pair.c -o pair
+printf 42 | ./pair
+if printf 43 | ./pair >errors; then exit 1; fi
+grep -Fx 'syntax error' errors
+echo 'Native Bison parser checks passed'

@@ -3,7 +3,7 @@ SYSROOT := build/sysroot
 .PHONY: test test-binutils test-gcc test-headers test-glibc test-boot test-boot-glibc
 
 # Reuse only verified stages. A partially published stage must fail its test.
-bootstrap: gcc-pass2
+bootstrap: bison
 
 binutils:
 	@test -d $(SYSROOT)/tools || bash bootstrap/lfs/binutils.sh
@@ -28,8 +28,10 @@ verify-sources:
 	bash bootstrap/lfs/glibc.sh --verify-only
 	bash bootstrap/lfs/userspace.sh --verify-only
 	bash bootstrap/lfs/utilities.sh --verify-only
+	bash bootstrap/lfs/native.sh gettext --verify-only
+	bash bootstrap/lfs/native.sh bison --verify-only
 
-test: test-gcc-pass2
+test: test-bison
 
 test-binutils:
 	bash tests/bootstrap.sh
@@ -97,3 +99,19 @@ gcc-pass2: binutils-pass2 utilities
 
 test-gcc-pass2: test-binutils-pass2 test-utilities
 	bash tests/gcc-pass2.sh
+
+.PHONY: gettext bison test-gettext test-bison
+gettext: gcc-pass2
+bison: gettext
+gettext bison:
+	bash bootstrap/lfs/native.sh $@ --verify-only
+	@test -d build/$@ || bash bootstrap/lfs/native.sh $@
+	bash tests/native.sh $@
+
+test-gettext: test-gcc-pass2 test-native-failure
+.PHONY: test-native-failure
+test-native-failure:
+	bash tests/native-failure.sh
+test-bison: test-gettext
+test-gettext test-bison:
+	bash tests/native.sh $(@:test-%=%)

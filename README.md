@@ -29,7 +29,7 @@ SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
 These checks do not verify release signatures. Use a trusted host and checkout.
 These early builds run as your user without a network or filesystem sandbox.
 
-`make bootstrap` builds through GCC pass two. Each stage tests its prerequisites
+`make bootstrap` builds through temporary Bison. Each stage tests its prerequisites
 and reuses installed outputs that pass the smoke tests. For individual stages
 use the targets below. Test targets run without fetching or building stages.
 
@@ -157,7 +157,7 @@ Install Bubblewrap on the host with unprivileged user namespaces available
 for the following tests. The runner combines the target sysroot's usr tree,
 temporary userspace and selected build outputs into a disposable test root.
 It mounts that tree read-only with isolated namespaces and writable tmpfs.
-Only the tests use this isolation. Source builds still run on the host.
+Builds through GCC pass two still run on the host. Later native builds use the same isolation as the tests.
 
 `make binutils-pass2` builds target-native Binutils 2.45 under
 `build/binutils-pass2`. Run `make test-binutils-pass2` to assemble, link and
@@ -191,3 +191,28 @@ a threaded program that catches an exception thrown by that library. The
 test checks for dynamic dependencies on libgcc_s and libstdc++. This is a
 temporary bootstrap compiler. A full native rebuild and upstream test suites
 are still required before release.
+
+### Temporary native base
+
+Run `make gettext JOBS=4` and `make bison JOBS=4` in order, or use
+`make bootstrap JOBS=4`. The build targets fetch missing archives and check
+SHA-512 before starting the offline stage. To build strictly from cache
+after GCC pass two, run `bash bootstrap/lfs/native.sh gettext` then
+`bash bootstrap/lfs/native.sh bison` with no existing output for either.
+Run `make test-gettext` or `make test-bison` to check installed layers.
+
+The [LFS 12.4 Chapter 7](https://www.linuxfromscratch.org/lfs/view/12.4/chapter07/chapter07.html)
+builds use a read-only copy of target usr, overlaid with userspace, utilities,
+Binutils pass two, GCC pass two and prior native layers. Bubblewrap provides
+private namespaces, a minimal root and builder account database, /proc, /dev,
+scratch /tmp and writable /src and /dest for builds. No host tools or network
+are provided inside. These accounts exist only in the disposable root.
+Staged outputs are tested in a separate root before rename to `build/gettext`
+or `build/bison`. Space is needed for a temporary copy of the assembled tree.
+
+Gettext 0.26 builds with shared libraries disabled and C optimization off
+for bootstrap speed. Only msgfmt, msgmerge and xgettext are retained. Bison
+3.8.2 installs through DESTDIR. Both GNU archives matched the book's source
+list and their detached signatures were checked against the GNU keyring at
+pin review. Both tools use GPLv3 or later. Bison's parser skeletons have a
+special exception. Routine builds verify the pinned digests only.

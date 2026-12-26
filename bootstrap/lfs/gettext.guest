@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /src
+CFLAGS=-O0 ./configure --disable-shared
+make -j"$JOBS"
+install -Dt /dest/usr/bin gettext-tools/src/{msgfmt,msgmerge,xgettext}

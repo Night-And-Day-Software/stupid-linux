@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary native compiler verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary native Gettext and Bison verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -158,3 +158,25 @@ negative test omitting the compiler layer failed with gcc unavailable.
 The next gate is building the remaining native base in a disposable root.
 The full upstream suites, release compiler, LTS kernel and OpenRC disk boot
 remain pending.
+
+### Phase 1n — isolated Gettext and Bison
+
+On x86_64 NixOS, resolved Make, Bubblewrap, Python and Binutils from
+the installed Nix tools. The initial shell lacked Make. The cached Phase
+1m baseline passed source verification, bootstrap and tests. Reviewed the
+LFS 12.4 errata and GNU signatures before pinning Gettext 0.26 and Bison
+3.8.2. Built with six and four jobs respectively via
+`bash bootstrap/lfs/native.sh gettext` and `bash bootstrap/lfs/native.sh bison`.
+
+The isolated runner checked the target loader, resolved libraries and
+dynamic search paths. Catalog extraction, merge, binary compilation and
+malformed input rejection passed. Bison generated a C parser that accepted
+42 and rejected 43. Corrupt input and missing prerequisites failed without
+publishing an output. Bash syntax checks and ShellCheck passed.
+
+`make verify-sources bootstrap test JOBS=4` passed. A second fresh output
+directory reused the earlier target layers and source cache. Both tools
+rebuilt with three jobs and passed staged and installed tests. This did
+not rebuild the cross toolchain. Next are temporary Perl, Python and
+Texinfo. Full upstream suites and the LTS kernel, OpenRC PID 1 and
+ext4/Btrfs VM boot gates remain open.
