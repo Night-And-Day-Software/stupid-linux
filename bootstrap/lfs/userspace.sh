@@ -41,6 +41,8 @@ build_shell() (
     ln -s libncursesw.so "$dest/usr/lib/libncurses.so"
     extract bash-5.3.tar.gz
     cd "$work/bash-5.3"
+    # Target glibc implements getcwd(NULL, 0). The cross probe defaults to no.
+    bash_cv_getcwd_malloc=yes \
     CPPFLAGS="-I$dest/usr/include" LDFLAGS="-L$dest/usr/lib" \
         bash configure --prefix=/usr --build="$(sh support/config.guess)" \
         --host="$target" --without-bash-malloc --disable-nls

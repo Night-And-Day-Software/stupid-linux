@@ -22,3 +22,12 @@ fi
 grep -q 'Missing native prerequisite build/utilities' "$tmp/log"
 [[ ! -e $tmp/build/gettext ]]
 echo "Rejected missing tools before publication"
+
+# A separate bind mount exposes Bash's fallback getcwd when PWD is stale.
+mkdir "$tmp/src" "$tmp/dest"
+bash tests/target-root.sh --build "$tmp/src" "$tmp/dest" 1 <<'GUEST'
+mkdir /src/nested
+cd /src/nested
+[[ $(env -u PWD /bin/sh -c 'pwd -P') == /src/nested ]]
+echo 'Bash discovered the working directory across a bind mount'
+GUEST

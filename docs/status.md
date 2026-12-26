@@ -180,3 +180,14 @@ rebuilt with three jobs and passed staged and installed tests. This did
 not rebuild the cross toolchain. Next are temporary Perl, Python and
 Texinfo. Full upstream suites and the LTS kernel, OpenRC PID 1 and
 ext4/Btrfs VM boot gates remain open.
+
+### Phase 1n follow-up — Bash working directory
+
+Perl exposed a cross-configure fallback in Bash 5.3. With PWD unset in
+a nested directory on the /src bind mount, the shell could not determine
+its working directory. The new native failure fixture reproduced this on
+the old binary. Set `bash_cv_getcwd_malloc=yes` for target glibc and rebuilt
+the Bash portion of userspace against the cached ncurses and cross tools.
+The corrected binary passed the bind-mount fixture and `make -j2 test-bison`.
+ShellCheck with `-x -P bootstrap/lfs` passed. Existing userspace caches
+need rebuilding if the new test fails.
