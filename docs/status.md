@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Cross glibc verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Cross C++ runtime partially verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -78,3 +78,17 @@ down. The second guest printed `stupid-linux: glibc 2.42 init is PID 1`.
 Its initramfs contained the C ABI probe, target loader, libc and library
 links. This exercises dynamic loading without the host's userspace.
 The probe is a test fixture and the release boot gate remains open.
+
+### Phase 1g — target libstdc++
+
+Built from the pinned GCC 15.2.0 source with four jobs. The staged test
+initially failed under -Werror on a discarded return value. After correcting
+the fixture, GDB traced a dynamic exception crash to uw_init_context_1 in
+pass-one libgcc. That unwinder was built without libc. The corrected staged
+tests passed and publication resumed from the retained stage. Installed
+`make bootstrap test` passed for dynamic sorting and streams and a fully
+static exception catch. A missing library tree was rejected.
+
+Dynamic exceptions remain broken. Repeat the TEST_STATIC_UNWIND probe without
+-static after building shared libgcc in GCC pass two. The full upstream suite
+is pending. The C++ fixture exists solely to exercise the target C++ ABI.

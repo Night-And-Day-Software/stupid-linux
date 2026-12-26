@@ -31,7 +31,7 @@ SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
 These checks do not verify release signatures. Use a trusted host and checkout.
 These early builds run as your user without a network or filesystem sandbox.
 
-`make bootstrap` builds through glibc. Each stage tests its prerequisites
+`make bootstrap` builds through target libstdc++. Each stage tests its prerequisites
 and reuses installed outputs that pass the smoke tests. For individual stages
 use the targets below. Test targets run without fetching or building stages.
 
@@ -41,6 +41,7 @@ use the targets below. Test targets run without fetching or building stages.
 | `make gcc-pass1` | `make test-gcc` | gcc-pass1 |
 | `make linux-headers` | `make test-headers` | linux-headers |
 | `make glibc` | `make test-glibc` | usr, lib, lib64 and supporting paths |
+| `make libstdcxx` | `make test-libstdcxx` | usr/lib and gcc-pass1 target headers |
 
 No host installation or disk setup is required. The bootstrap sysroot includes
 host tools and cannot be shipped as a root filesystem. After changing source
@@ -117,3 +118,15 @@ The tests check startup object paths and ELF metadata, then invoke the target
 loader explicitly with its own library directory. On the build host, running a
 dynamic target executable directly could select the host loader. Use the
 diskless guest test to exercise the target interpreter path in isolation.
+
+## Target libstdc++
+
+The [LFS C++ library stage](https://www.linuxfromscratch.org/lfs/view/12.4/chapter05/gcc-libstdc++.html)
+reuses the pinned GCC 15.2.0 archive. It installs libraries under `usr/lib`
+and headers in the cross compiler's target include directory. This matches
+the separate GCC pass-one prefix used here. The C++17 ABI fixture is test
+code for the upstream C++ runtime. It checks dynamic library selection,
+standard containers and static exception handling. Dynamic exception unwinding
+crashes with pass-one libgcc. Avoid throwing across shared libraries until
+GCC pass two supplies a verified shared unwinder. Thread support and the native
+compiler remain outside this stage.
