@@ -62,10 +62,12 @@ initramfs, serial console and ACPI poweroff, run
 ```sh
 make test-boot KERNEL=/absolute/path/to/bzImage
 make test-boot-glibc KERNEL=/absolute/path/to/bzImage
+make test-boot-libstdcxx KERNEL=/absolute/path/to/bzImage
 ```
 
 The first fixture uses assembly. The second boots a dynamically linked C
-program with the target loader and libc in a disposable initramfs. QEMU uses CPU
+program with the target loader and libc in a disposable initramfs. The third adds libm and libstdc++ and runs the
+dynamic C++ probe without throwing exceptions. QEMU uses CPU
 emulation with no network or disk image. The fixture checks its PID, writes
 to the serial console and requests poweroff. The test requires both the
 guest message and kernel shutdown log within 60 seconds. This exercises

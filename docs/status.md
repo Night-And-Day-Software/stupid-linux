@@ -92,3 +92,11 @@ static exception catch. A missing library tree was rejected.
 Dynamic exceptions remain broken. Repeat the TEST_STATIC_UNWIND probe without
 -static after building shared libgcc in GCC pass two. The full upstream suite
 is pending. The C++ fixture exists solely to exercise the target C++ ABI.
+
+### Phase 1h — C++ guest check
+
+`make test-boot-libstdcxx test-boot-glibc KERNEL=/run/current-system/kernel`
+passed under QEMU with host Linux 7.4. The C++ guest printed
+`target vector size 3` and `stupid-linux: C++ init is PID 1`. Both guests
+powered down. This test covers the dynamic C++ path without exceptions.
+Temporary userspace and the native toolchain are still pending.

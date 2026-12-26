@@ -56,3 +56,7 @@ libstdcxx: glibc
 
 test-libstdcxx: test-glibc
 	bash tests/libstdcxx.sh $(SYSROOT) $(SYSROOT)
+
+.PHONY: test-boot-libstdcxx
+test-boot-libstdcxx: test-libstdcxx
+	bash tests/boot.sh libstdcxx

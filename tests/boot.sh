@@ -12,13 +12,20 @@ case ${1:-binutils} in
         "$tools-ld" -o "$root/init" "$tmp/init.o"
         expected='stupid-linux: cross-linked init is PID 1'
         ;;
-    glibc)
-        build/sysroot/gcc-pass1/bin/x86_64-lfs-linux-gnu-gcc \
-            -O2 -Wall -Werror tests/init-glibc.c -o "$root/init"
+    glibc|libstdcxx)
         mkdir -p "$root/usr/lib"
         cp build/sysroot/usr/lib/{libc.so.6,ld-linux-x86-64.so.2} "$root/usr/lib/"
         cp -a build/sysroot/{lib,lib64} "$root/"
-        expected='stupid-linux: glibc 2.42 init is PID 1'
+        if [[ $1 == libstdcxx ]]; then
+            build/sysroot/gcc-pass1/bin/x86_64-lfs-linux-gnu-g++ \
+                -std=c++17 -O2 -Wall -Werror tests/libstdcxx.cc -o "$root/init"
+            cp -L build/sysroot/usr/lib/{libstdc++.so.6,libm.so.6} "$root/usr/lib/"
+            expected='stupid-linux: C++ init is PID 1'
+        else
+            build/sysroot/gcc-pass1/bin/x86_64-lfs-linux-gnu-gcc \
+                -O2 -Wall -Werror tests/init-glibc.c -o "$root/init"
+            expected='stupid-linux: glibc 2.42 init is PID 1'
+        fi
         ;;
     *) exit 2 ;;
 esac
