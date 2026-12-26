@@ -1,0 +1,10 @@
+/build/
+/target/
+.zig-cache/
+zig-out/
+__pycache__/
+*.iso
+*.qcow2
+*.img
+*.pkg.tar.zst
+*.key
