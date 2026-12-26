@@ -31,7 +31,7 @@ SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
 These checks do not verify release signatures. Use a trusted host and checkout.
 These early builds run as your user without a network or filesystem sandbox.
 
-`make bootstrap` builds through Binutils pass two. Each stage tests its prerequisites
+`make bootstrap` builds through Binutils pass two and the temporary utilities. Each stage tests its prerequisites
 and reuses installed outputs that pass the smoke tests. For individual stages
 use the targets below. Test targets run without fetching or building stages.
 
@@ -165,3 +165,18 @@ Only the tests use this isolation. Source builds still run on the host.
 `make binutils-pass2` builds target-native Binutils 2.45 under
 `build/binutils-pass2`. Run `make test-binutils-pass2` to assemble, link and
 execute an x86_64 program without access to the host toolchain.
+
+### Temporary build utilities
+
+`make utilities JOBS=4` builds up to four packages concurrently. Each package
+uses a separate source and installation directory. The stage merges them into
+`build/utilities` and tests the result before publication. It uses the
+[Chapter 6 sources](https://www.linuxfromscratch.org/lfs/view/12.4/chapter06/chapter06.html)
+listed in `bootstrap/lfs/utilities.urls`. A host build of file generates
+the magic database. Diffutils uses the LFS strcasecmp cross-configuration
+setting because configure cannot run a target locale probe.
+
+`make test-utilities` runs Diffutils, file, Findutils, Gawk, Grep, Gzip,
+M4, Make, Patch, Sed, Tar and XZ against temporary files inside Bubblewrap.
+The test checks a patch round trip, text processing, a Make recipe, ELF
+identification and lossless compression. It does not exercise every locale.

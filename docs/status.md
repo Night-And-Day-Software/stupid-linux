@@ -133,3 +133,12 @@ a duplicate writer and admits an unrelated layer under a shared lock.
 Cross-built shared Binutils 2.45 with two jobs. The target assembler and
 linker ran under Bubblewrap using target glibc. The linked ELF ran and
 returned 42. `make test` passed. No host compiler was mounted in the test.
+
+### Phase 1l — temporary build utilities
+
+Pinned the twelve additional LFS 12.4 Chapter 6 utility archives with SHA-512
+after matching them against the book's source list. Diffutils initially
+stopped at a locale probe during cross configuration. Applied the book's
+strcasecmp setting. The first assembled tree passed the isolated functional
+tests after rebuilding Diffutils. No non-C locale coverage is claimed.
+A clean `make utilities JOBS=3` and `make test` both passed unattended.
