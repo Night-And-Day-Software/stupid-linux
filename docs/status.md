@@ -36,3 +36,10 @@ QEMU 10.2.4 TCG and a host-provided Linux 7.4 kernel. The guest printed
 `stupid-linux: cross-linked init is PID 1` and `reboot: Power down`.
 This verifies the cross-linked test executable in a VM only. The kernel is
 external test input and is never packaged.
+
+### Shared bootstrap stages
+
+Rebuilt Binutils in a fresh output tree with the shared verification,
+extraction and lock functions on the same host. The staged executable
+returned 42. `make test` also rejected a missing pin, corrupted cache and
+concurrent bootstrap.
