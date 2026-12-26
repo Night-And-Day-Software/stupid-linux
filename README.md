@@ -1,5 +1,3 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
-
 # stupid linux
 
 **Declare your system. Own your workflow.**
