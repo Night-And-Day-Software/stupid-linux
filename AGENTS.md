@@ -1,70 +1,234 @@
-# Working on stupid linux
+# AGENTS.md — Stupid Linux
 
-Read this file before changing the repository. More specific instructions in a
-subdirectory apply to that subtree. Keep this guide aligned with actual tools.
+## 1. Repository instructions
 
-## Mission and order of work
+Read this file before modifying the repository.
 
-Build an independent x86_64 distribution from reviewed upstream sources using
-LFS and BLFS as build references. Keep a conventional Linux filesystem and a
-desktop-neutral base. Do not ship another distribution's binaries, package
-database or package manager as the foundation. Host build tools are separate
-from the target. Document any host fixtures used in early boot tests.
+More specific `AGENTS.md` files apply to their respective subtrees. Follow the most specific applicable instructions without violating repository-wide safety requirements.
 
-Work in dependency order. First prove the toolchain, glibc root, LTS kernel and
-OpenRC boot with openrc-init as PID 1. Then develop signed packages, declarative
-management, installation media, hardware support, development environments and
-release automation. Test each layer before relying on it. Implement a narrow
-working path before expanding the interface. Never add success-only stubs.
+Before starting work:
 
-## Languages and ownership
+1. Inspect the repository structure and Git status.
+2. Read relevant architecture documents, specifications, and project status.
+3. Identify existing implementations, dependencies, and unfinished work.
+4. Determine the current development milestone.
+5. Establish measurable acceptance criteria for the task.
 
-| Language | Use it for | Boundaries |
-| --- | --- | --- |
-| Rust | pkg, resolver, builder, repository tools, transactions, recovery, sys, Lua host and terminal installer | Use a root Cargo workspace. Keep CLI parsing separate from reusable libraries. Propagate contextual errors. Justify unsafe code and document its invariants. |
-| Zig | hwctl, hardware probes, small native utilities and low-level integrations | Use Zig's build system, explicit allocators and deterministic cleanup. Keep detection read-only and separate from installation. |
-| C | Necessary kernel or library ABI glue | Prefer maintained upstream interfaces. Document why Rust or Zig cannot directly handle the boundary. Keep ownership and lifetimes explicit. |
-| Lua | System modules, machine and installation profiles, recipes, dev.lua and controlled hooks | Return typed data for configuration. Expose only approved capabilities. Build callbacks run only in isolated builders. Never execute recipes during metadata inspection. |
-| POSIX shell or Bash | Bootstrap stages, build orchestration, init scripts, ISO creation and test launchers | Declare the interpreter, quote paths and check failures. Use Bash explicitly for Bash features. Avoid embedding runtime policy in scripts. |
-| Python 3 | Importers, source and repository automation, integration tests, CI and release tooling | Prefer the standard library. Keep Python out of the required first-party runtime. Treat imported recipes as untrusted data. |
+Do not assume that a documented, planned, or partially implemented feature is functional.
 
-Use Make for the root build interface. Use Markdown for documentation and
-versioned data formats for interchange. Record a technical justification before
-adding another implementation language or runtime dependency. These boundaries
-apply to first-party code. Preserve reliable upstream implementations.
+Keep this file aligned with the actual architecture and available tooling.
 
-## Safety and correctness
+## 2. Project mission
 
-- Build as an unprivileged user in a dedicated output tree. Never target the
-  host root, modify its bootloader, mount host disks or install into host paths
-  during a normal build or test. Use disposable VM disks for installer tests.
-  Require explicit confirmation naming the target before destructive operations.
-- Pin sources, verify strong checksums before extraction and review provenance
-  independently when updating pins. Reject unsafe archive paths and links.
-  Keep signing keys outside the checkout. Fail closed on invalid metadata.
-- Separate fetching from isolated offline builds. Record dependencies, licenses,
-  tests and provenance. Promote through testing only after verification.
-- Restrict Lua capabilities and resource use. Validate the full plan before
-  mutation. Preserve manual package roots and locally edited configuration.
-  Journal changes and test interruption and recovery. Distinguish Btrfs snapshot
-  coverage from file-level recovery on ext4.
-- Keep generated artifacts, caches, toolchains, VM disks, logs and secrets out
-  of Git. Never commit host identifiers or unredacted hardware reports.
+Build Stupid Linux, an independent, lightweight, developer-oriented Linux distribution for experienced Linux users.
 
-## Verification and delivery
+The distribution must prioritize:
 
-1. Inspect Git status and relevant docs before editing. Preserve unrelated work.
-2. Document interface changes, trade-offs and measurable acceptance tests.
-   Update the README when a build command becomes usable. Do not advertise
-   planned targets as working commands.
-3. Run affected tests, including failure cases. Use make test once available.
-   For Rust run formatting, Clippy and workspace tests. For Zig run formatting
-   checks and build tests. Check scripts with their declared interpreter.
-4. Record commands, outcomes, missing prerequisites and unverified scope in the
-   project status log. Boot claims require observed guest output. ISO claims
-   require measured bytes and separate BIOS and UEFI boots. Record physical
-   hardware evidence separately from VM results and inferred driver support.
-5. Review the staged diff and run git diff --cached --check. Commit each
-   substantial coherent change and push to the configured upstream. Verify the
-   remote commit. Never force-push or discard someone else's changes. If a push
-   fails, retain the commit and report the failure.
+- Reliability and predictable behavior.
+- Lua-powered declarative system management.
+- Native binary package management.
+- Hardware compatibility.
+- Developer experience.
+- User freedom and customization.
+- Practical minimalism.
+- Maintainability and security.
+- Comfortable daily use.
+
+Target a compressed installation ISO below 500 MB without unnecessarily sacrificing hardware support or essential functionality.
+
+Maintain a conventional Linux filesystem hierarchy and a desktop-neutral base.
+
+Use LFS and BLFS as build references, not as permanent architectural restrictions.
+
+Build the distribution from reviewed upstream sources using its own toolchain, package infrastructure, and system configuration.
+
+Do not ship another distribution's binaries, package database, or package manager as the system foundation.
+
+External package recipes may be adapted, reviewed, and rebuilt against the native toolchain.
+
+Do not pursue extreme minimalism, mandatory source compilation, excessive package variants, or package quantity at the expense of reliability.
+
+## 3. Architectural requirements
+
+The intended system architecture consists of:
+
+- Architecture: x86_64 initially.
+- C library: glibc.
+- Kernel: Linux LTS by default.
+- Init: OpenRC with `openrc-init` as PID 1.
+- Package manager: `pkg`.
+- Declarative system manager: `sys`.
+- Hardware management: `hwctl`.
+- Configuration language: Lua.
+- Filesystems: Btrfs and ext4.
+- Boot: UEFI and legacy BIOS.
+- Installation media: hybrid ISO with Ventoy compatibility.
+- Desktop: user-selected.
+- Repository: unified monorepo.
+- Release model: tested rolling releases.
+
+Preserve conventional Linux application compatibility.
+
+Host build tools and target system components must remain separate.
+
+Document any temporary host fixtures, bootstrap shortcuts, or externally supplied components used during early development.
+
+Never mistake a bootstrap fixture for a completed native implementation.
+
+## 4. Development order
+
+Work in dependency order.
+
+### Stage 1 — System foundation
+
+- Reviewed and pinned upstream sources.
+- Automated bootstrap.
+- Native toolchain.
+- glibc-based root filesystem.
+- Linux LTS kernel.
+- OpenRC integration.
+- Initramfs and boot configuration.
+- Observed boot in a disposable virtual machine.
+
+Acceptance criteria:
+
+- The guest boots successfully.
+- `openrc-init` is PID 1.
+- A functional shell is available.
+- Required filesystems are mounted.
+- Target binaries use the intended target libraries.
+- The system does not depend on undocumented host files.
+
+### Stage 2 — Package infrastructure
+
+- Native package format.
+- Package metadata.
+- Package database.
+- Dependency resolution.
+- Package installation and removal.
+- Isolated package builder.
+- Lua package recipes.
+- Signed repositories.
+- Transaction journaling and recovery.
+- External recipe adaptation.
+
+Acceptance criteria:
+
+- Native packages can be built, signed, installed, verified, upgraded, and removed.
+- Invalid signatures and corrupted packages are rejected.
+- Dependency conflicts are reported correctly.
+- Interrupted transactions have a documented and tested recovery path.
+
+### Stage 3 — Declarative management
+
+- Restricted Lua runtime.
+- Configuration schemas.
+- Modules and imports.
+- Configuration merging.
+- Desired-state evaluation.
+- Execution planning.
+- Declarative packages, services, users, and configuration files.
+- System generations.
+- Lockfiles.
+- Drift detection.
+- Rollback and recovery.
+
+Acceptance criteria:
+
+- A Lua configuration produces a validated execution plan.
+- Applying an unchanged configuration produces no unnecessary mutations.
+- Invalid configurations fail before system mutation.
+- Manual package roots and locally edited files are preserved according to documented ownership rules.
+- Recovery guarantees are tested and accurately documented.
+
+### Stage 4 — Installation media
+
+- Bootable hybrid ISO.
+- Terminal installer.
+- Guided and manual partitioning.
+- Filesystem creation.
+- Disk encryption.
+- Bootloader installation.
+- Declarative unattended installation.
+- Recovery environment.
+- Ventoy compatibility.
+
+Acceptance criteria:
+
+- Separate BIOS and UEFI boot tests pass.
+- Installation succeeds on disposable VM disks.
+- The installed system boots independently.
+- ISO size is measured in bytes.
+- Ventoy compatibility is independently verified.
+
+### Stage 5 — Daily usability
+
+- Networking.
+- Firmware.
+- Graphics.
+- Audio.
+- Bluetooth.
+- Desktop environments.
+- Power management.
+- Hardware detection.
+- Driver management.
+
+Acceptance criteria:
+
+- Supported functionality passes integration tests.
+- Hardware compatibility claims are backed by appropriate evidence.
+- Physical hardware results are distinguished from VM results.
+
+### Stage 6 — Developer experience
+
+- Declarative `dev.lua` environments.
+- Isolated dependencies.
+- Toolchain selection.
+- Project lockfiles.
+- Development shells.
+- Project commands.
+- Shared package caches.
+
+Acceptance criteria:
+
+- A project environment can be recreated from its configuration and lockfile.
+- Project dependencies do not unexpectedly modify the host system.
+- Multiple supported toolchain versions can coexist.
+
+### Stage 7 — Release readiness
+
+- Security auditing.
+- Automated package maintenance.
+- Repository promotion.
+- Regression testing.
+- Release automation.
+- Documentation.
+- Recovery procedures.
+- Hardware verification.
+
+Do not advance a dependent feature based solely on an unverified prerequisite.
+
+Independent work may proceed in parallel when component boundaries are established.
+
+## 5. Agent autonomy and execution
+
+Act as an implementation engineer, not merely a code generator.
+
+For implementation tasks:
+
+1. Investigate the existing system.
+2. Identify the smallest coherent implementation.
+3. Implement the working path.
+4. Execute relevant tests.
+5. Inspect failures and diagnose their causes.
+6. Correct implementation defects.
+7. Re-run verification.
+8. Review the resulting changes.
+9. Update documentation and project status.
+10. Commit verified work.
+
+Do not stop after generating code when verification is reasonably possible.
+
+Do not return only a proposed plan when implementation was requested.
+
+Continue through routine
