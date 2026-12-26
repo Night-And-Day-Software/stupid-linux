@@ -127,3 +127,9 @@ Independent utilities and pass-two builds take shared access to the existing
 sysroot and exclusive access to their own output. Earlier stages retain the
 exclusive bootstrap lock. `make test` passed, including a fixture that rejects
 a duplicate writer and admits an unrelated layer under a shared lock.
+
+### Phase 1k — Binutils pass two
+
+Cross-built shared Binutils 2.45 with two jobs. The target assembler and
+linker ran under Bubblewrap using target glibc. The linked ELF ran and
+returned 42. `make test` passed. No host compiler was mounted in the test.

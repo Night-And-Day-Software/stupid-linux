@@ -31,7 +31,7 @@ SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
 These checks do not verify release signatures. Use a trusted host and checkout.
 These early builds run as your user without a network or filesystem sandbox.
 
-`make bootstrap` builds through temporary userspace. Each stage tests its prerequisites
+`make bootstrap` builds through Binutils pass two. Each stage tests its prerequisites
 and reuses installed outputs that pass the smoke tests. For individual stages
 use the targets below. Test targets run without fetching or building stages.
 
@@ -153,3 +153,15 @@ Run `make test-boot-userspace KERNEL=/absolute/path/to/bzImage` to boot
 the temporary tree in diskless QEMU. Bash runs a PID 1 script that exercises
 pipelines, file operations, checksums, sh and terminal lookup. It then execs
 the glibc test helper to power off. This is a scripted test without a login.
+
+## Target-native tools
+
+Install Bubblewrap on the host with unprivileged user namespaces available
+for the following tests. The runner combines the target sysroot's usr tree,
+temporary userspace and selected build outputs into a disposable test root.
+It mounts that tree read-only with isolated namespaces and writable tmpfs.
+Only the tests use this isolation. Source builds still run on the host.
+
+`make binutils-pass2` builds target-native Binutils 2.45 under
+`build/binutils-pass2`. Run `make test-binutils-pass2` to assemble, link and
+execute an x86_64 program without access to the host toolchain.
