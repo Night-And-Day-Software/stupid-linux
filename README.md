@@ -29,7 +29,7 @@ SHA-512 digests. Bootstrap verifies the inputs it needs before extraction.
 These checks do not verify release signatures. Use a trusted host and checkout.
 These early builds run as your user without a network or filesystem sandbox.
 
-`make bootstrap` builds through temporary Bison. Each stage tests its prerequisites
+`make bootstrap` builds through temporary Texinfo. Each stage tests its prerequisites
 and reuses installed outputs that pass the smoke tests. For individual stages
 use the targets below. Test targets run without fetching or building stages.
 
@@ -194,7 +194,7 @@ are still required before release.
 
 ### Temporary native base
 
-Run `make gettext JOBS=4` and `make bison JOBS=4` in order, or use
+Run `make gettext JOBS=4` and `make bison JOBS=4` for the first two layers, or use
 `make bootstrap JOBS=4`. The build targets fetch missing archives and check
 SHA-512 before starting the offline stage. To build strictly from cache
 after GCC pass two, run `bash bootstrap/lfs/native.sh gettext` then
@@ -216,3 +216,26 @@ for bootstrap speed. Only msgfmt, msgmerge and xgettext are retained. Bison
 list and their detached signatures were checked against the GNU keyring at
 pin review. Both tools use GPLv3 or later. Bison's parser skeletons have a
 special exception. Routine builds verify the pinned digests only.
+
+After Bison, use `make -j2 perl python JOBS=3` to run two independent
+builds with three compiler jobs each. Then run `make texinfo JOBS=4`.
+The corresponding checks are `make test-perl`, `make test-python` and
+`make test-texinfo`. The same offline script accepts each stage name.
+If an old Bash fails the bind-mount working directory check, rebuild the
+temporary userspace before building the native layers.
+
+* Perl 5.42.0 uses the LFS shared library layout. Its only allowed runtime
+  search path is `/usr/lib/perl5/5.42/core_perl/CORE`. Use upstream's
+  `install.perl` to omit manuals in this temporary root. The CPAN source
+  matched its published SHA-256 and the LFS list. It is available under
+  the Artistic License or GPLv1 or later.
+* Python 3.13.18 supersedes the book's 3.13.7 following the
+  [LFS security advisories](https://www.linuxfromscratch.org/lfs/advisories/12.4.html).
+  The [Python release](https://www.python.org/downloads/release/python-31318/)
+  SHA-256 and Thomas Wouters' detached signature were checked. The PSF
+  License Version 2 applies with additional notices in the archive.
+  The interpreter omits ensurepip, static libpython and optional extensions
+  including SSL, ctypes, readline, zlib and bz2. Both temporary interpreters
+  use unoptimized C builds for speed.
+* Texinfo 7.2 matched the book's source list and its GNU signature was
+  checked with the GNU keyring. The tools use GPLv3 or later.

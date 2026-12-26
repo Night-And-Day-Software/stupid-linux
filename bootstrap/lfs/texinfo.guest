@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /src
+./configure --prefix=/usr
+make -j"$JOBS"
+make DESTDIR=/dest install

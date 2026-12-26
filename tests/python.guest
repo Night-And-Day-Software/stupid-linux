@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+check_elf python3
+python3 -I - <<'PY'
+import json, math, sys
+assert sys.version_info[:3] == (3, 13, 18)
+assert sys.prefix == "/usr"
+assert all(path.startswith("/usr/") for path in sys.path)
+assert math.factorial(json.loads('{"n": 5}')["n"]) == 120
+print("Native Python passed")
+PY

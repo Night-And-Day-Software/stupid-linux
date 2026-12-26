@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+check_elf info
+cat > sample.texi <<'DOC'
+\input texinfo
+@setfilename sample.info
+@node Top
+@top Native manual
+The answer is @code{42}.
+@bye
+DOC
+makeinfo sample.texi
+info -f ./sample.info -o manual.txt
+grep -F 'The answer is' manual.txt
+grep -F '42' manual.txt
+echo 'Native Texinfo passed'

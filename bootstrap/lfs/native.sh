@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
-layers=(build/utilities build/binutils-pass2 build/gcc-pass2)
-case $1 in
-    gettext) package=gettext-0.26 ;;
-    bison) package=bison-3.8.2; layers+=(build/gettext) ;;
-    *) exit 2 ;;
-esac
+source bootstrap/lfs/native-layers.sh
 stage=$1
 source bootstrap/lfs/common.sh
 archive=$package.tar.xz
 if [[ ${2:-} == --verify-only ]]; then
-    fetch "https://mirrors.kernel.org/gnu/$stage/$archive"
+    case $stage in
+        perl) base=https://www.cpan.org/src/5.0 ;;
+        python) base=https://www.python.org/ftp/python/${package#Python-} ;;
+        *) base=https://mirrors.kernel.org/gnu/$stage ;;
+    esac
+    fetch "$base/$archive"
     exit
 fi
 require_absent "$out/$stage"

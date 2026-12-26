@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+check_elf perl
+perl -MConfig -MList::Util=sum -e '
+    die unless $^V eq v5.42.0 && $Config{useshrplib} eq "true";
+    die unless sum(1..9) == 45;
+    print "Native Perl and XS passed\n";
+'

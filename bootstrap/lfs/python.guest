@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /src
+CFLAGS='-O0 -g0' ./configure --prefix=/usr --enable-shared \
+    --without-ensurepip --without-static-libpython
+make -j"$JOBS"
+make -j"$JOBS" DESTDIR=/dest install

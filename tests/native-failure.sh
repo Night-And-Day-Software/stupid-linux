@@ -3,7 +3,7 @@ set -euo pipefail
 tmp=$(mktemp -d "$PWD/build/negative.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/bootstrap/lfs" "$tmp/build/sources"
-cp bootstrap/lfs/{native.sh,common.sh,SHA512SUMS} "$tmp/bootstrap/lfs/"
+cp bootstrap/lfs/{native.sh,native-layers.sh,common.sh,SHA512SUMS} "$tmp/bootstrap/lfs/"
 printf 'corrupt\n' > "$tmp/build/sources/gettext-0.26.tar.xz"
 if (cd "$tmp" && bash bootstrap/lfs/native.sh gettext) > "$tmp/log" 2>&1; then
     echo "Accepted corrupt native input" >&2
@@ -31,3 +31,12 @@ cd /src/nested
 [[ $(env -u PWD /bin/sh -c 'pwd -P') == /src/nested ]]
 echo 'Bash discovered the working directory across a bind mount'
 GUEST
+
+mkdir -p "$tmp/layer/usr"
+touch "$tmp/layer/unexpected.0"
+if bash tests/native.sh perl "$tmp/layer" > "$tmp/log" 2>&1; then
+    echo "Accepted stray manual pages" >&2
+    exit 1
+fi
+grep -q 'Unexpected files outside usr' "$tmp/log"
+echo "Rejected files outside the native usr layer"

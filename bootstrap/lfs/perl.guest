@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /src
+base=/usr/lib/perl5/5.42
+sh Configure -des -Dprefix=/usr -Dvendorprefix=/usr -Duseshrplib \
+    -Dprivlib=$base/core_perl -Darchlib=$base/core_perl \
+    -Dsitelib=$base/site_perl -Dsitearch=$base/site_perl \
+    -Dvendorlib=$base/vendor_perl -Dvendorarch=$base/vendor_perl \
+    -Doptimize=-O0
+make -j"$JOBS"
+# No manual directories exist in the temporary root. Install the interpreter and modules only.
+make DESTDIR=/dest install.perl

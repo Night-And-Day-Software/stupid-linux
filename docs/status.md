@@ -4,7 +4,7 @@ No release has been qualified. Each gate requires recorded results.
 
 | Phase | Acceptance evidence | State |
 | --- | --- | --- |
-| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary native Gettext and Bison verified |
+| 1 Foundation | Clean source build, native compiler builds and runs a glibc program, no host runtime paths, QEMU serial login on ext4 and Btrfs with openrc-init PID 1, clean reboot | Temporary native tools through Texinfo verified |
 | 2 Packages | Offline isolated rebuild, signed local and remote round trips, solver conflict fixtures, rejected tampering, interrupted upgrades restored at each journal boundary | Pending |
 | 3 System | Schema and import failure tests, idempotent second apply, drift detection, manual roots preserved, boot recovery and ext4 file restore drills | Pending |
 | 4 Install | Measured hybrid ISO, BIOS and UEFI QEMU offline install and reboot, guided and manual paths, cancellation leaves disk unchanged, LUKS2 and Ventoy checks | Pending |
@@ -191,3 +191,20 @@ the Bash portion of userspace against the cached ncurses and cross tools.
 The corrected binary passed the bind-mount fixture and `make -j2 test-bison`.
 ShellCheck with `-x -P bootstrap/lfs` passed. Existing userspace caches
 need rebuilding if the new test fails.
+
+### Phase 1o — temporary interpreters and documentation tools
+
+On x86_64 NixOS, built Perl 5.42.0 and Python 3.13.18 concurrently with
+three jobs each after Bison, then Texinfo 7.2 with four jobs. Python was
+updated within the book's minor series following security advisories.
+See the README for pin review and omitted extensions. Perl's default
+install created section-zero manuals outside usr. The new test rejects
+that layout. Rebuilt Perl with six jobs after the Bash fix and reran
+`make DESTDIR=/dest install.perl` from its retained objects into an empty
+stage. No shell working-directory errors recurred.
+
+`make verify-sources`, `make -j2 bootstrap JOBS=4`, `make -j2 test`, Bash
+syntax checks and ShellCheck passed. Tested Perl XS and shared libperl
+resolution, Python's isolated import paths, JSON and math, and a generated
+Info manual read back by the target reader. These temporary builds omit
+full upstream suites. Next is util-linux, then the final native base.
